@@ -1,6 +1,9 @@
 name: wazuh
 services:
   wazuh.manager:
+{% if wazuh_use_registry_images | d(false) | bool %}
+    image: {{ wazuh_registry_fqdn }}/wazuh/wazuh-manager:{{ wazuh_version | regex_replace('^v', '') }}
+{% endif %}
     container_name: "wazuh.manager"
     volumes:
       - /data/logs:/logs:ro
@@ -40,10 +43,16 @@ services:
 {% endif %}
 
   wazuh.indexer:
+{% if wazuh_use_registry_images | d(false) | bool %}
+    image: {{ wazuh_registry_fqdn }}/wazuh/wazuh-indexer:{{ wazuh_version | regex_replace('^v', '') }}
+{% endif %}
     container_name: "wazuh.indexer"
     environment:
       OPENSEARCH_JAVA_OPTS: "-Xms{{ wazuh_indexer_ram }} -Xmx{{ wazuh_indexer_ram }}"
   wazuh.dashboard:
+{% if wazuh_use_registry_images | d(false) | bool %}
+    image: {{ wazuh_registry_fqdn }}/wazuh/wazuh-dashboard:{{ wazuh_version | regex_replace('^v', '') }}
+{% endif %}
     container_name: "wazuh.dashboard"
     environment:
       INDEXER_USERNAME: "admin"
@@ -52,4 +61,3 @@ services:
       DASHBOARD_PASSWORD: "{{ wazuh_kibanaserver_password }}"
       API_USERNAME: "wazuh-wui"
       API_PASSWORD: "{{ wazuh_api_password }}"
-
